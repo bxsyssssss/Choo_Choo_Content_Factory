@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚆 칙칙폭폭 콘텐츠 공장 — 트렌드 리서치</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <h1 class="brand">🚆 칙칙폭폭 콘텐츠 공장</h1>
+      <p class="tagline">매일 아침 자동 수집되는 뷰티·패션 트렌드 리서치</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- 사이드바: 과거 리서치 아카이브 -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>📚 리서치 아카이브</span>
+        <input id="search" type="search" placeholder="날짜·키워드 검색" />
+      </div>
+      <ul id="archive" class="archive"></ul>
+    </aside>
+
+    <!-- 본문: 선택된 리포트 -->
+    <section id="report" class="report">
+      <div class="empty" id="empty-state">
+        <div class="empty-emoji">🗂️</div>
+        <p>왼쪽에서 날짜를 선택하면 리서치 내용이 표시됩니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>마지막 갱신: <span id="updated">—</span></span>
+    <span>· 자동 생성 by Claude Code</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
