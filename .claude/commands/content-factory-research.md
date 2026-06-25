@@ -11,7 +11,7 @@ allowed-tools: Bash, Read, Write, Edit, WebSearch, WebFetch, mcp__claude_ai_Noti
 모든 리서치 항목은 **이미지·링크로 시각화**하고, **바이럴 콘텐츠는 한국/해외로 나눠 후킹·콘텐츠·영상(임베드)** 까지 추출한다.
 
 ## 고정 설정 (변경 금지)
-- 프로젝트 루트: `/Users/biny/content-factory`
+- 프로젝트 루트: `/Users/biny/CLAUDE_md`
 - Notion 부모 페이지: `🚆 칙칙폭폭 콘텐츠 공장` — ID `38aa7831-267f-80ee-80ac-d4ebdda4cd8e`
 - 데이터 스키마: `data/SCHEMA.md` (반드시 준수)
 - 시간대: KST
@@ -60,7 +60,7 @@ TZ='Asia/Seoul' date '+%Y-%m-%d|%u|%d'   # YYYY-MM-DD | 요일(1=월) | 일자(0
 
 ### 5) 배포
 ```bash
-cd /Users/biny/content-factory && git add -A && git commit -m "리서치 {TODAY} ({cadence})" && git push
+cd /Users/biny/CLAUDE_md && git add -A && git commit -m "리서치 {TODAY} ({cadence})" && git push
 ```
 git 원격 미설정 시 건너뛰고 사용자에게 알림.
 

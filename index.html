@@ -3,43 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🚆 칙칙폭폭 콘텐츠 공장 — 트렌드 리서치</title>
+  <title>🚆 칙칙폭폭 콘텐츠 공장</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <!-- 구글 로그인 (Google Identity Services) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap">
-      <h1 class="brand">🚆 칙칙폭폭 콘텐츠 공장</h1>
-      <p class="tagline">매일 아침 자동 수집되는 뷰티·패션 트렌드 리서치</p>
+  <!-- ===================== 로그인 게이트 ===================== -->
+  <div id="login-gate" class="login-gate" hidden>
+    <div class="login-card">
+      <div class="login-emoji">🚆</div>
+      <h1>칙칙폭폭 콘텐츠 공장</h1>
+      <p class="login-sub">팀 전용 공간입니다. 구글 계정으로 로그인해 주세요.</p>
+
+      <!-- 구글 로그인 버튼이 여기에 렌더링됩니다 -->
+      <div id="g-signin"></div>
+
+      <!-- Client ID 미설정 시 안내 (app.js가 토글) -->
+      <div id="login-setup" class="login-setup" hidden>
+        <p>아직 구글 로그인이 연결되지 않았어요.<br />
+          <code>app.js</code> 상단의 <code>GOOGLE_CLIENT_ID</code>를 설정하면 활성화됩니다.
+          (설정 방법은 <code>CLAUDE.md</code> 참고)</p>
+        <button id="demo-enter" class="btn-demo">로그인 없이 둘러보기 →</button>
+      </div>
+
+      <p class="login-note">※ 이 사이트는 정적 호스팅이라 로그인은 “화면 보호” 수준입니다.
+        데이터 파일은 주소를 알면 열람될 수 있어요.</p>
     </div>
-  </header>
+  </div>
 
-  <main class="wrap layout">
-    <!-- 사이드바: 과거 리서치 아카이브 -->
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <span>📚 리서치 아카이브</span>
-        <input id="search" type="search" placeholder="날짜·키워드 검색" />
+  <!-- ===================== 앱 본체 ===================== -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="wrap topbar-row">
+        <div>
+          <h1 class="brand">🚆 칙칙폭폭 콘텐츠 공장</h1>
+          <p class="tagline">리서치 · 콘텐츠 제작 · 성과 분석을 한곳에서</p>
+        </div>
+        <div id="user-box" class="user-box" hidden>
+          <img id="user-pic" class="user-pic" alt="" />
+          <span id="user-name" class="user-name"></span>
+          <button id="logout" class="btn-logout">로그아웃</button>
+        </div>
       </div>
-      <ul id="archive" class="archive"></ul>
-    </aside>
+    </header>
 
-    <!-- 본문: 선택된 리포트 -->
-    <section id="report" class="report">
-      <div class="empty" id="empty-state">
-        <div class="empty-emoji">🗂️</div>
-        <p>왼쪽에서 날짜를 선택하면 리서치 내용이 표시됩니다.</p>
+    <main class="wrap app-layout">
+      <!-- 왼쪽 탭 바 -->
+      <aside class="nav">
+        <button class="nav-tab active" data-tab="research">
+          <span class="nav-ico">📈</span>
+          <span class="nav-txt"><b>리서치</b><small>매일 트렌드 수집</small></span>
+        </button>
+        <button class="nav-tab" data-tab="create">
+          <span class="nav-ico">✍️</span>
+          <span class="nav-txt"><b>콘텐츠 제작</b><small>기획 → 제작</small></span>
+        </button>
+        <button class="nav-tab nav-tab-hero" data-tab="analytics">
+          <span class="nav-ico">📊</span>
+          <span class="nav-txt"><b>성과 분석</b><small>조회수·전환 한눈에</small></span>
+        </button>
+      </aside>
+
+      <!-- 탭 콘텐츠 -->
+      <div class="tabview">
+        <!-- 리서치 탭 (데이터 대시보드) -->
+        <section id="tab-research" class="tabpane active">
+          <div class="research-grid">
+            <aside class="sidebar">
+              <div class="sidebar-head">
+                <span>📚 리서치 아카이브</span>
+                <input id="search" type="search" placeholder="날짜·키워드 검색" />
+              </div>
+              <ul id="archive" class="archive"></ul>
+            </aside>
+            <section id="report" class="report">
+              <div class="empty" id="empty-state">
+                <div class="empty-emoji">🗂️</div>
+                <p>왼쪽에서 날짜를 선택하면 리서치 내용이 표시됩니다.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 콘텐츠 제작 탭 (md 렌더) -->
+        <section id="tab-create" class="tabpane">
+          <article id="md-create" class="md-doc">불러오는 중…</article>
+        </section>
+
+        <!-- 성과 분석 탭 (크게 / md 렌더) -->
+        <section id="tab-analytics" class="tabpane">
+          <div class="analytics-hero">
+            <h2>📊 성과 분석</h2>
+            <p>발행한 콘텐츠의 조회수·도달·전환을 모아 봅니다.</p>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">총 콘텐츠</div><div class="kpi-num" id="kpi-total">—</div></div>
+            <div class="kpi"><div class="kpi-label">이번 달 조회수</div><div class="kpi-num" id="kpi-views">—</div></div>
+            <div class="kpi"><div class="kpi-label">평균 참여율</div><div class="kpi-num" id="kpi-eng">—</div></div>
+            <div class="kpi"><div class="kpi-label">전환(문의·구매)</div><div class="kpi-num" id="kpi-conv">—</div></div>
+          </div>
+          <article id="md-analytics" class="md-doc">불러오는 중…</article>
+        </section>
       </div>
-    </section>
-  </main>
+    </main>
 
-  <footer class="footer wrap">
-    <span>마지막 갱신: <span id="updated">—</span></span>
-    <span>· 자동 생성 by Claude Code</span>
-  </footer>
+    <footer class="footer wrap">
+      <span>마지막 갱신: <span id="updated">—</span></span>
+      <span>· 자동 생성 by Claude Code</span>
+    </footer>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -12,7 +12,7 @@
 
 ## 구조
 ```
-content-factory/
+CLAUDE_md/
 ├─ index.html / style.css / app.js   # 웹 대시보드 (GitHub Pages)
 ├─ data/
 │  ├─ index.json                     # 리포트 목록

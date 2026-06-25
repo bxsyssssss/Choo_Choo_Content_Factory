@@ -1,12 +1,165 @@
 // 칙칙폭폭 콘텐츠 공장 — 대시보드 렌더러
 // data/index.json 과 data/reports/*.json 만 읽어서 화면을 그린다.
 
+// ⚙️ 구글 로그인 설정 ────────────────────────────────────────────────
+// Google Cloud Console에서 OAuth 클라이언트 ID를 만들어 아래에 붙여넣으세요.
+// (만드는 방법은 CLAUDE.md의 "구글 로그인 연결하기" 참고)
+// 비워두면 로그인 없이 "둘러보기" 버튼으로 입장합니다.
+const GOOGLE_CLIENT_ID = ""; // 예: "1234567890-abcde.apps.googleusercontent.com"
+// 특정 이메일만 허용하려면 여기에 적으세요. 비워두면 모든 구글 계정 허용.
+const ALLOWED_EMAILS = []; // 예: ["teammate@gmail.com", "me@company.com"]
+const AUTH_KEY = "ccf_user";
+
 const $ = (sel, el = document) => el.querySelector(sel);
 
 let allReports = [];
 let currentDate = null;
 
-init();
+bootAuth();
+
+/* ===================== 로그인 게이트 ===================== */
+
+function bootAuth() {
+  const saved = loadUser();
+  if (saved) {
+    enterApp(saved);
+    return;
+  }
+  showGate();
+}
+
+function showGate() {
+  $("#login-gate").hidden = false;
+  $("#app").hidden = true;
+
+  if (GOOGLE_CLIENT_ID) {
+    // 구글 라이브러리가 늦게 로드될 수 있어 잠깐 기다린다.
+    waitFor(() => window.google && google.accounts && google.accounts.id, () => {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onGoogleCredential,
+      });
+      google.accounts.id.renderButton($("#g-signin"), {
+        theme: "filled_blue",
+        size: "large",
+        shape: "pill",
+        text: "signin_with",
+        locale: "ko",
+      });
+    });
+  } else {
+    // Client ID 미설정 → 데모 입장 버튼 안내
+    $("#login-setup").hidden = false;
+    $("#demo-enter").addEventListener("click", () => {
+      enterApp({ name: "둘러보기", email: "", picture: "" });
+    });
+  }
+}
+
+function onGoogleCredential(res) {
+  const claims = decodeJWT(res.credential);
+  if (!claims) return alert("로그인 정보를 읽지 못했습니다. 다시 시도해 주세요.");
+
+  if (ALLOWED_EMAILS.length && !ALLOWED_EMAILS.includes(claims.email)) {
+    return alert("이 사이트에 접근 권한이 없는 계정입니다.\n관리자에게 이메일 등록을 요청하세요.");
+  }
+  const user = { name: claims.name || claims.email, email: claims.email, picture: claims.picture || "" };
+  saveUser(user);
+  enterApp(user);
+}
+
+function enterApp(user) {
+  $("#login-gate").hidden = true;
+  $("#app").hidden = false;
+
+  if (user && user.email) {
+    $("#user-box").hidden = false;
+    $("#user-name").textContent = user.name;
+    if (user.picture) $("#user-pic").src = user.picture;
+    else $("#user-pic").hidden = true;
+  }
+  $("#logout").addEventListener("click", logout);
+
+  setupTabs();
+  init();
+}
+
+function logout() {
+  localStorage.removeItem(AUTH_KEY);
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  location.reload();
+}
+
+function saveUser(u) { try { localStorage.setItem(AUTH_KEY, JSON.stringify(u)); } catch {} }
+function loadUser() { try { return JSON.parse(localStorage.getItem(AUTH_KEY)); } catch { return null; } }
+
+function decodeJWT(token) {
+  try {
+    const b = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(atob(b).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+    return JSON.parse(json);
+  } catch { return null; }
+}
+
+function waitFor(cond, cb, tries = 50) {
+  if (cond()) return cb();
+  if (tries <= 0) return;
+  setTimeout(() => waitFor(cond, cb, tries - 1), 100);
+}
+
+/* ===================== 탭 전환 ===================== */
+
+let loadedTabs = {};
+
+function setupTabs() {
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tabpane").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+
+  // md 기반 탭은 처음 열 때 한 번만 불러온다.
+  if (name === "create" && !loadedTabs.create) {
+    loadedTabs.create = true;
+    loadMarkdownInto("content-factory-create.md", "#md-create");
+  }
+  if (name === "analytics" && !loadedTabs.analytics) {
+    loadedTabs.analytics = true;
+    loadMarkdownInto("content-factory-analytics.md", "#md-analytics");
+    loadAnalyticsKPIs();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadMarkdownInto(file, sel) {
+  try {
+    const res = await fetch(file + "?t=" + Date.now());
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    $(sel).innerHTML = renderMarkdown(text);
+  } catch (e) {
+    $(sel).innerHTML = `<p class="muted-note">${escapeHTML(file)} 문서를 불러오지 못했습니다.</p>`;
+  }
+}
+
+async function loadAnalyticsKPIs() {
+  try {
+    const res = await fetch("data/analytics.json?t=" + Date.now());
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    if (d.total != null) $("#kpi-total").textContent = d.total;
+    if (d.views != null) $("#kpi-views").textContent = Number(d.views).toLocaleString("ko-KR");
+    if (d.engagement != null) $("#kpi-eng").textContent = d.engagement;
+    if (d.conversions != null) $("#kpi-conv").textContent = d.conversions;
+  } catch {
+    // 아직 성과 데이터가 없으면 "—" 그대로 둔다.
+  }
+}
+
+/* ===================== 리서치 대시보드 ===================== */
 
 async function init() {
   try {
@@ -247,4 +400,81 @@ function escapeHTML(s) {
 }
 function attr(s) {
   return escapeHTML(s);
+}
+
+/* ---------- 아주 작은 마크다운 렌더러 (탭 문서용) ---------- */
+// 표준 라이브러리 없이 자주 쓰는 문법만 처리한다:
+// 제목(#~######), 굵게(**), 기울임(*), 인라인 코드(`), 코드블록(```),
+// 링크([t](u)), 목록(-, *, 1.), 인용(>), 구분선(---), 표(| a | b |)
+function renderMarkdown(md) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out = [];
+  let i = 0;
+
+  const inline = (s) =>
+    escapeHTML(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  while (i < lines.length) {
+    let line = lines[i];
+
+    // 코드블록
+    if (/^```/.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out.push(`<pre><code>${escapeHTML(buf.join("\n"))}</code></pre>`);
+      continue;
+    }
+    // 구분선
+    if (/^---+\s*$/.test(line)) { out.push("<hr />"); i++; continue; }
+    // 제목
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const n = h[1].length; out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
+    // 인용
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
+      out.push(`<blockquote>${inline(buf.join(" "))}</blockquote>`);
+      continue;
+    }
+    // 표
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|[-:\s|]+\|\s*$/.test(lines[i + 1])) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      out.push(
+        `<table><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>` +
+        `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+      );
+      continue;
+    }
+    // 순서 목록
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) buf.push(lines[i++].replace(/^\s*\d+\.\s+/, ""));
+      out.push(`<ol>${buf.map((t) => `<li>${inline(t)}</li>`).join("")}</ol>`);
+      continue;
+    }
+    // 비순서 목록
+    if (/^\s*[-*]\s+/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) buf.push(lines[i++].replace(/^\s*[-*]\s+/, ""));
+      out.push(`<ul>${buf.map((t) => `<li>${inline(t)}</li>`).join("")}</ul>`);
+      continue;
+    }
+    // 빈 줄
+    if (/^\s*$/.test(line)) { i++; continue; }
+    // 문단 (연속된 비어있지 않은 줄)
+    const buf = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,6}\s|```|>|\s*[-*]\s|\s*\d+\.\s|---+\s*$|\s*\|)/.test(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${inline(buf.join(" "))}</p>`);
+  }
+  return out.join("\n");
 }
