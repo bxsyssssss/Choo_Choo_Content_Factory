@@ -1,5 +1,6 @@
 {
   "date": "2026-06-25",
+  "cadence": "monthly",
   "generated_at": "2026-06-25T16:14:00+09:00",
   "summary": "K-뷰티 3.0 시대 진입 — 바이오텍 성분(PDRN·엑소좀)과 '클라우드글로우' 피부가 핵심. 월드컵(6.11~7.19) 특수와 핀터레스트 'Y3K 쿨톤 글램'이 향후 3개월 마케팅 키워드.",
   "notion_url": "https://app.notion.com/p/38aa7831267f810698f7c85dc9b18a07",
@@ -105,13 +106,6 @@
         "detail": "인삼·쑥·대나무 수액을 펩타이드·캡슐화 기술과 결합한 모던 한방 제형이 급부상.",
         "sources": ["https://www.hellomagazine.com/hfm/beauty-trends/874525/k-beauty-trends-2026/"]
       }
-    ],
-    "viral_content": [
-      {
-        "title": "발효·세라마이드 장벽케어 루틴",
-        "detail": "발효 세라마이드·포스트바이오틱 블렌드 중심의 마이크로바이옴 케어가 데일리 루틴 콘텐츠로 인기.",
-        "sources": ["https://cosmeticsbusiness.com/4-predicted-k-beauty-trends-for-2026"]
-      }
     ]
   },
   "global_beauty": {
@@ -145,12 +139,47 @@
         "detail": "마차 스킨케어 검색 급증(틱톡 항염 튜토리얼), 하이포클로러스산도 전년比 132% 검색 증가. 진정·장벽 키워드와 결합.",
         "sources": ["https://www.qogita.com/blog/tiktok-beauty-trends-2026/"]
       }
-    ],
-    "viral_content": [
+    ]
+  },
+  "viral_content": {
+    "korea": [
       {
-        "title": "'Project Pan' 끝까지 쓰기 챌린지",
-        "detail": "제품을 소진할 때까지 쓰는 'Project Pan'과 성분 중심 콘텐츠가 틱톡에서 확산. 스킨케어 검색 1년새 212% 증가의 동력.",
-        "sources": ["https://www.qogita.com/blog/tiktok-beauty-trends-2026/"]
+        "hook": "공개 하루 만에 19만 뷰 — 단 몇 초가 기준이 된다",
+        "content": "뷰티 크리에이터 '몌(myerry)'의 메이크업 쇼츠가 유튜브 메이크업 인기 1위. 짧은 쇼츠 한 편이 데일리 메이크업 기준을 만드는 사례 — 한국식 쇼츠 후킹·전환 벤치마크.",
+        "platform": "Shorts",
+        "video_url": "",
+        "youtube_id": "",
+        "thumbnail": "",
+        "sources": ["https://isplus.com/article/view/isp202404090137"]
+      },
+      {
+        "hook": "꾸안꾸는 안녕 — 2026엔 '작정한 글램'",
+        "content": "핀터레스트발 '뱀파이어 로맨틱'(정제된 흰 피부+선명한 레드립+꺼진 듯한 스모키 아이)이 내추럴과 선을 긋는 관능 글램으로 확산. 한국 뷰티 콘텐츠의 비포&애프터 전환 포맷에 적합.",
+        "platform": "YouTube",
+        "video_url": "",
+        "youtube_id": "",
+        "thumbnail": "",
+        "sources": ["https://www.wkorea.com/2026/01/16/%EA%BE%B8%EC%95%88%EA%BE%B8%EB%8A%94-%EC%95%88%EB%85%95-2026%EB%85%84%EC%97%94-%EB%A9%94%EC%9D%B4%ED%81%AC%EC%97%85%EC%97%90-%EC%B5%9C%EB%8C%80%EC%B9%98%EB%A1%9C-%ED%9E%98%EC%A3%BC%EC%84%B8%EC%9A%94/"]
+      }
+    ],
+    "global": [
+      {
+        "hook": "\"I Tested 30 Viral New Beauty Launches So You Don't Have To\"",
+        "content": "신제품 30종을 대신 테스트해주는 리뷰 포맷 영상 — '대신 검증해준다'는 후킹으로 높은 조회수. 바이럴 신제품 벤치마킹 + 리뷰 콘텐츠 레퍼런스로 바로 활용 가능.",
+        "platform": "YouTube",
+        "video_url": "https://www.youtube.com/watch?v=mU8BxM-wQJ8",
+        "youtube_id": "mU8BxM-wQJ8",
+        "thumbnail": "",
+        "sources": ["https://www.youtube.com/watch?v=mU8BxM-wQJ8"]
+      },
+      {
+        "hook": "비트 드랍에 1초 만에 민낯 → 풀 글램 전환",
+        "content": "GRWM(30~45초 ASMR 보이스오버)와 'mob wife' 글램의 1초 전환 포맷이 전환율 상위. 노메이크업 메이크업(크림 블러셔+브라운 마스카라)도 강세 — 숏폼 전환 연출 레퍼런스.",
+        "platform": "TikTok",
+        "video_url": "https://www.tiktok.com/discover/popular-makeup-videos",
+        "youtube_id": "",
+        "thumbnail": "",
+        "sources": ["https://packapop.com/blogs/youtube-success-blog/makeup-youtube-video-ideas", "https://beautyshopcreators.com/blog/the-7-us-tiktok-beauty-trends-to-follow-in-2026"]
       }
     ]
   }
