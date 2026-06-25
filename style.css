@@ -13,6 +13,8 @@
 }
 
 * { box-sizing: border-box; }
+/* hidden 속성은 항상 숨김 (아래 display:flex 등이 덮어쓰지 않도록) */
+[hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; }
 body {
   font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
